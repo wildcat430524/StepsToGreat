@@ -32,11 +32,11 @@ const progressEn = read('协议/06_小目标进度.en.md');
 const filing = read('协议/03_落档事件表.md');
 const setup = read('_tools/setup-agents.mjs');
 
-// A budget, not a target. The 2026-11-15 baseline before this change was
-// 16,543 bytes (zh) and 19,121 bytes (en), both above these caps; the change
-// brings them to 13,418 / 16,498. Headroom is left for genuine additions;
-// raise a cap only with a measured reason, never to let duplicated detail back in.
-const ENTRY_BUDGET_BYTES = { zh: 15_000, en: 18_000 };
+// A budget, not a target. The 2026-11-15 baseline was 16,543 (zh) / 19,121 (en),
+// reduced to 13,418 / 16,498, and tightened again in 2026-11-28 to ~10.6 KB / ~12.4 KB.
+// Headroom is left for genuine additions; raise a cap only with a measured reason,
+// never to let duplicated detail back in.
+const ENTRY_BUDGET_BYTES = { zh: 12_000, en: 14_000 };
 const PROTOCOL_DETAIL_MARKERS = [
   's2g-goal-view',
   'viewBox="0 0 200 20"',
@@ -126,5 +126,19 @@ test('every generated client pointer routes instead of demanding a full read', (
     assert.ok(!text.includes('完整阅读'), `${rel} tells the agent to read files in full`);
     assert.ok(text.includes('先判断学生这条消息要做什么'), `${rel} is missing the routing instruction`);
     assert.ok(text.includes('不要') && text.includes('预读'), `${rel} is missing the do-not-pre-read instruction`);
+    assert.ok(text.includes('无需重复读取'), `${rel} should skip re-reading AGENTS.md when already loaded`);
   }
+});
+
+test('entry and protocols encode adaptive entry and crisp chat-vs-doc teaching output', () => {
+  assert.match(entryZh, /按起点自适应切入/);
+  assert.match(entryZh, /先直觉与例子/);
+  assert.match(entryZh, /聊天与文档分工/);
+  assert.match(entryEn, /Adapt entry to the starting point/);
+  assert.match(entryEn, /Intuition and concrete example/);
+  assert.match(entryEn, /Separate chat from documents/);
+  assert.match(introZh, /不要固定用故事或算术题开场/);
+  assert.match(introEn, /do not force a fixed story or arithmetic warm-up/i);
+  assert.match(protocolZh, /教学输出四原则/);
+  assert.match(protocolEn, /Four output principles/);
 });
