@@ -162,7 +162,7 @@
 | **StepsToGreat**（本仓库） | 开放教学协议与便携文件夹 | 想拿一个纯 Markdown 目录在任何 AI 工具里自学 |
 | [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) | 标准 Agent Skill (`npx skills add`) | 想一行命令装进 Claude Code / Codex / Cursor 并保留干净工作区 |
 | [STG-Desk](https://github.com/wildcat430524/STG-Desk) | Windows 独立桌面工作台 | 喜欢所见即所得排版、公式渲染、逐题专注作答与历史版本备份 |
-| [dsh-stg-learning](https://github.com/wildcat430524/dsh-stg-learning) | DeepSeek Harness 原生插件 | 想直接在 DSH 内实现左侧目录、中间阅读作答、右侧导师划词问答 |
+| [dsh-stg](https://github.com/wildcat430524/dsh-stg) | DeepSeek Harness 原生插件 | 想直接在 DSH 内实现左侧目录、中间阅读作答、右侧导师划词问答 |
 
 ---
 

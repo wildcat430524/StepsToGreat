@@ -162,7 +162,7 @@ One portable Markdown study folder, four complementary ways to learn—switch an
 | **StepsToGreat** (this repo) | Open protocol & portable folder | Opening a self-contained study folder in any AI tool |
 | [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) | Agent Skill (`npx skills add`) | One-command install into Claude Code, Codex, Cursor & clean workspaces |
 | [STG-Desk](https://github.com/wildcat430524/STG-Desk) | Windows Electron workbench | WYSIWYG editing, KaTeX math, question-by-question answering & backups |
-| [dsh-stg-learning](https://github.com/wildcat430524/dsh-stg-learning) | DeepSeek Harness plugin | Native 3-pane workspace with highlight-to-ask tutor inside DSH |
+| [dsh-stg](https://github.com/wildcat430524/dsh-stg/blob/main/README.en.md) | DeepSeek Harness plugin | Native 3-pane workspace with highlight-to-ask tutor inside DSH |
 
 ---
 
