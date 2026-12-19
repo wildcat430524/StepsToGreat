@@ -1,14 +1,14 @@
 <div align="center">
 
-![StepsToGreat — Open one folder and turn any AI into your 1-on-1 tutor](./docs/assets/hero-en.png)
+![StepsToGreat · Open a folder and start your first lesson](./docs/assets/hero-en.png)
 
 <h1>StepsToGreat</h1>
 
-<p><strong>A local-first Markdown protocol that turns any file-capable AI into a strict, resumable 1-on-1 mastery tutor.</strong></p>
+<p><strong>Bring your notes and a question. Your AI tutor gives you a short exercise, saves your first attempt and picks up where you left off next time.</strong></p>
 
 <p>
   <a href="https://github.com/wildcat430524/StepsToGreat/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/wildcat430524/StepsToGreat/check.yml?branch=main&style=flat-square&label=CI%20check" alt="Content check"></a>
-  <img src="https://img.shields.io/badge/version-v1.2.0-148A80?style=flat-square" alt="Version v1.2.0">
+  <img src="https://img.shields.io/badge/version-v1.2.2-148A80?style=flat-square" alt="Version v1.2.2">
   <img src="https://img.shields.io/badge/AI%20Client%20Pointers-25%2B-2563EB?style=flat-square" alt="25+ Client Pointers">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-4B5563?style=flat-square" alt="Code MIT"></a>
   <a href="./LICENSE-DOCS"><img src="https://img.shields.io/badge/Docs-CC%20BY%204.0-6B7280?style=flat-square" alt="Docs CC BY 4.0"></a>
@@ -19,7 +19,7 @@
   <a href="#socratic-tutoring-loop">Tutoring Loop</a> ·
   <a href="#3-dimension-mastery-gates">Mastery Gates</a> ·
   <a href="#25-client-entry-points">Clients</a> ·
-  <a href="#stepstogreat-ecosystem">Ecosystem</a> ·
+  <a href="#stepstogreat-ecosystem">Compare tools</a> ·
   <a href="./docs/readme-details.en.md">Full Guide</a>
 </p>
 
@@ -31,14 +31,13 @@
 
 ## Why StepsToGreat?
 
-Normal AI chats make learning feel effortless—until you try solving a problem on your own or return three days later to a blank context. StepsToGreat puts **every rule, original answer, feedback table, and study checkpoint** into plain local Markdown:
+You can explain what `-2` means, but can you predict what `items[-2:]` returns? Try a short exercise and see where your reasoning changes.
 
-| Ordinary AI Chat | StepsToGreat Protocol |
-| :--- | :--- |
-| 🤖 Dumps the full solution before you think | **1–3 Questions per Round + Focused Hints**: fixes typos directly; gives one hint for conceptual gaps |
-| 🎭 Praises "great job!" without checking rigor | **3 Independent Mastery Gates**: Concept, Logic, and Expression must all pass (✅) before advancing |
-| 💨 Context vanishes when you switch tabs or tools | **Markdown Source of Truth**: switch between Codex, Claude, Cursor, or DSH and say `"continue"` |
-| 📚 Hallucinates textbook sections on long docs | **Grounded Citations**: reads `资料/索引.md` & exact source sections (with exceptions) before teaching |
+- **Ask a question.** Get a direct explanation or a hint. A quick question doesn’t change your study record.
+- **Practice.** Answer one to three questions. The tutor keeps your original wording and checks your understanding, reasoning and use of the subject’s conventions.
+- **Come back later.** Open the folder in another compatible client. Your lesson and feedback are there even if the chat is gone.
+
+Explore the [five-minute sample lesson](./示例/演示学科/README.md) or [compare the four tools](#stepstogreat-ecosystem).
 
 ---
 
@@ -61,7 +60,7 @@ I want to read list slices. I have 15 minutes today.
 
 ## Socratic Tutoring Loop
 
-Every message passes through a lightweight intent router in `AGENTS.md` (12 hard rules) so quick Q&A gets immediate answers without triggering heavy grading overhead:
+The tutor follows `AGENTS.md` to distinguish a request for a hint from an answer you want reviewed.
 
 <p align="center">
   <picture>
@@ -147,7 +146,7 @@ StepsToGreat keeps a single contract in [`AGENTS.md`](./AGENTS.md) and auto-gene
 
 ## StepsToGreat Ecosystem
 
-One portable Markdown study folder, four complementary ways to learn—switch anytime without migrating or losing your records:
+**Pick one tool to start.** Use this folder with a file-aware AI client, add the Skill to an existing client, or use a workbench to read and answer side by side.
 
 <p align="center">
   <picture>
@@ -157,12 +156,18 @@ One portable Markdown study folder, four complementary ways to learn—switch an
   </picture>
 </p>
 
-| Repository | Role | Best For |
+| Entry point | Choose it if you want to… | First step |
 | :--- | :--- | :--- |
-| **StepsToGreat** (this repo) | Open protocol & portable folder | Opening a self-contained study folder in any AI tool |
-| [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) | Agent Skill (`npx skills add`) | One-command install into Claude Code, Codex, Cursor & clean workspaces |
-| [STG-Desk](https://github.com/wildcat430524/STG-Desk) | Windows Electron workbench | WYSIWYG editing, KaTeX math, question-by-question answering & backups |
-| [dsh-stg](https://github.com/wildcat430524/dsh-stg/blob/main/README.en.md) | DeepSeek Harness plugin | Native 3-pane workspace with highlight-to-ask tutor inside DSH |
+| **[StepsToGreat](#30-second-quick-start)** | Study with an AI client that can read and write local files | [Download the ZIP](https://github.com/wildcat430524/StepsToGreat/archive/refs/heads/main.zip), unzip it and open the folder in your client. |
+| [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill/blob/main/README.en.md) | Use a tutor in a client that supports Agent Skills | Run `npx skills add wildcat430524/Steps2Great-skill` in your study folder. |
+| [STG Desk](https://github.com/wildcat430524/STG-Desk/blob/main/README.en.md) | Read, write answers and review offline on Windows | [Download the portable app](https://github.com/wildcat430524/STG-Desk/releases/latest) and open a folder or try the demo. |
+| [dsh-stg](https://github.com/wildcat430524/dsh-stg/blob/main/README.en.md) | Ask questions beside the lesson inside DeepSeek Harness | [Download the plugin](https://github.com/wildcat430524/dsh-stg/releases/latest), install it in DSH and open **Learn**. |
+
+**Save before switching tools.** Open the same study folder to pick up your lessons, answers and feedback saved in Markdown. Unsaved drafts and DSH conversations stay outside the folder.
+
+Open the folder containing both `AGENTS.md` and `我的学习/`. In a new AI client, try this first.
+
+> Read AGENTS.en.md and the handoff in 我的学习/00-学习档案.md. Check the current questions and saved answers. Tell me where I left off and what to do next. Please wait before grading or editing files.
 
 ---
 
@@ -171,7 +176,7 @@ One portable Markdown study folder, four complementary ways to learn—switch an
 <details>
 <summary><strong>How do I continue in another AI client?</strong></summary>
 
-Open the same study folder in your new client and say `"continue"`. The tutor reads the handoff state in `我的学习/00-学习档案.md` and picks up seamlessly.
+Save your work. Open the folder containing `我的学习/00-学习档案.md` with a compatible client and say “continue”. The tutor reads the last checkpoint from that file.
 
 </details>
 

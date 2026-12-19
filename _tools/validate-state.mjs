@@ -62,19 +62,19 @@ if (argv.includes('--help') || argv.includes('-h')) {
 
 const PROFILE_REL = join('我的学习', '00-学习档案.md');
 
-/** 空模板标记：出现即视为尚未开始（I2）
- *  只认「尚未开始」。
+/** 空模板标记（I2）
  *  ⚠️ 光有标记还不够 —— 「尚未开始」在**已开课的档案**里也可能被合法提到
  *  （更新日志、备注、历史区都会写「X 尚未开始」）。
  *  只按关键词判定，会让一份真实档案被误判成空模板，从而**静默跳过全部检查**。
  *  所以 isBlank 还要求：🚦 / 📊 / 📚 三处状态区**都还没填真实值**（见 detectBlank）。
+ *  只要有一处填了真实值（学科名、课次、路径、掌握行），就不是空模板。
  */
-const BLANK_MARKERS = ['尚未开始'];
-
-/** 空模板的结构判据：这三个状态区都必须仍是占位/未填。
- *  只要有一处填了真实值（学科名、课次、路径、掌握行），就不是空模板。 */
 function detectBlank(p) {
-  if (!BLANK_MARKERS.some((m) => p.raw.includes(m))) return false;
+  const hasSections = p.info.trim() && p.handoff.trim() && p.mastery.trim() && p.todo.trim() && p.index.trim();
+  if (!hasSections) return false;
+  const hasBlankMarker = /尚未开始|\bnot started\b/i.test(p.raw)
+    || (/<(?:学科名|subject name)>/i.test(p.raw) && /#NN <(?:课名|lesson)>/i.test(p.raw));
+  if (!hasBlankMarker) return false;
 
   // 📋 学生信息：当前学科 / 目标 仍然是占位
   const subject = tableValue(p.info, '当前学科');
@@ -90,9 +90,11 @@ function detectBlank(p) {
   const masteryRows = parseTable(p.mastery).rows
     .filter((r) => !isPlaceholder(r[0] || '')).length > 0;
 
-  // 📚 课次索引：有没有形如 #N 的真实课次行
+  // 📚 课次索引：有没有形如 #N 的真实课次行（排除模板占位行如 `<Python #1>`）
   const indexRows = parseTable(p.index).rows.some((row) =>
-    /#\d+/.test(row[0] || '') && row.slice(1).some((value) => !isPlaceholder(value)));
+    !isPlaceholder(row[0] || '')
+    && /#\d+/.test(row[0] || '')
+    && row.slice(1).some((value) => !isPlaceholder(value)));
 
   return !(infoFilled || handoffFilled || masteryRows || indexRows);
 }
@@ -107,11 +109,13 @@ function isPlaceholder(v) {
   if (v === undefined || v === null) return true;
   const t = String(v).trim();
   if (PLACEHOLDER_VALUES.has(t)) return true;
+  if (/^(?:not started|\(not started\))$/i.test(t)) return true;
   // 「—」或「–」开头 = 占位约定（常见写法：`—（#2 尚未发布）`、`— 不适用`）。
   // 破折号开头在语义上就是「不填/不适用」，不应当作路径去解析。
   if (/^[—–-]/.test(t)) return true;
   if (/^`.+`$/.test(t) && /^`<[^>]*>`$/.test(t)) return true; // `<xxx>`
   if (/^<.*>$/.test(t)) return true;
+  if (/^`?#NN(?:-1)?\s+<[^>]+>`?$/.test(t)) return true; // `#NN <课名>` / `#NN-1 <上一课名>`
   // 自述尚未创建的路径只提示，不把待建状态当作缺失证据。
   if (/(?:^|[（(])\s*(?:待建|待发布|未创建|未发布|作答后(?:创建|生成)|还没建|not yet|to be created|pending)(?:$|[（(，,:：;；\s])/i.test(t)) return true;
   return false;
@@ -134,11 +138,26 @@ function stripPathNote(v) {
     .trim();
 }
 
+// 按字段逐个归一化，允许在中文空模板里续写英文课件。不要翻译文件名或值。
+const ENGLISH_LABELS = new Map(Object.entries({
+  'current subject': '当前学科', goal: '目标', 'protocol version': '协议版本',
+  'current lesson': '当前课次', 'current course': '当前课次',
+  'teaching guide': '教学文档', 'teaching document': '教学文档',
+  'answer document': '回答文档', 'student answers': '回答文档', 'student answer': '回答文档',
+  lesson: '课次', topic: '知识点', unit: '知识点', 'knowledge point': '知识点',
+  status: '状态', assessed: '评估日期', 'assessment date': '评估日期', notes: '备注',
+  item: '事项', 'evidence entry': '证据入口',
+}));
+
+function fieldName(raw) {
+  const label = clean(raw).replace(/^\*|\*$/g, '').replace(/\s+/g, ' ');
+  return ENGLISH_LABELS.get(label.toLowerCase()) ?? label;
+}
+
 /** 从「| **key** | value |」形态的表行里取值 */
 function tableValue(block, key) {
-  const re = new RegExp(`^\\|\\s*\\*{0,2}${key}\\*{0,2}\\s*\\|\\s*(.*?)\\s*\\|\\s*$`, 'm');
-  const m = re.exec(block);
-  return m ? clean(m[1]) : undefined;
+  const row = tableRows(block).find(([name]) => fieldName(name) === key);
+  return row ? clean(row.slice(1).join('|')) : undefined;
 }
 
 /** 切出某个二级标题下的正文（到下一个同级/更高级标题为止） */
@@ -174,7 +193,7 @@ function tableRows(block) {
 function parseTable(block) {
   const rows = tableRows(block);
   if (!rows.length) return { header: [], rows: [] };
-  return { header: rows[0], rows: rows.slice(1) };
+  return { header: rows[0].map(fieldName), rows: rows.slice(1) };
 }
 
 // ── 校验核心 ─────────────────────────────────────────────────
@@ -183,11 +202,11 @@ function parseProfile(text) {
   const p = {
     raw: text,
     isBlank: false,
-    info: section(text, /^##\s*📋/),
-    handoff: section(text, /^##\s*🚦/),
-    mastery: section(text, /^##\s*📊/),
-    todo: section(text, /^##\s*⏳/),
-    index: section(text, /^##\s*📚/),
+    info: section(text, /^##\s*(?:📋|Student info(?:rmation)?\s*$)/i),
+    handoff: section(text, /^##\s*(?:🚦|(?:Current handoff|Handoff status)\s*$)/i),
+    mastery: section(text, /^##\s*(?:📊|Mastery(?: table)?\s*$)/i),
+    todo: section(text, /^##\s*(?:⏳|To-do(?: table)?\s*$)/i),
+    index: section(text, /^##\s*(?:📚|Lesson index\s*$)/i),
   };
   p.isBlank = detectBlank(p);
   return p;
@@ -219,6 +238,29 @@ function extractVersion(cell) {
   return m ? m[1] : '';
 }
 
+const FINAL_HEADING = /^##[ \t]*(?:最终复评结果|Final Re-?assessment)[ \t]*\r?$/im;
+const KEY_HEADING = /^##[ \t]*(?:正确答案与解析|Correct Answers (?:&|and) Analysis)[ \t]*\r?$/im;
+const ENGLISH_PLACEHOLDER = /\(filled in by the tutor after every round of the lesson has passed\)/i;
+
+// 档案里的示例和桌面端用动态长度围栏保存的原答都不能充当交接或复评证据。
+function readEvidence(abs) {
+  let fence = '', comment = false;
+  return readFileSync(abs, 'utf8').split(/\r?\n/).map((line) => {
+    if (comment || (!fence && /^ {0,3}<!--/.test(line))) {
+      comment = !line.includes('-->');
+      return '';
+    }
+    const run = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (run && run[1].startsWith(fence) && !run[2].trim()) fence = '';
+      return '';
+    }
+    if (!run) return line;
+    fence = run[1];
+    return '';
+  }).join('\n');
+}
+
 /** 「最终复评结果」是否已填写（不是空占位）。
  *
  *  这是本项目最重要的一条证据（I6）。宽松判定 = 可以伪造掌握，
@@ -228,18 +270,18 @@ function extractVersion(cell) {
  *    ③ 有**有效复评表**：至少 1 个题目行，且该行的适用维度都有明确取值。
  */
 function hasFinalVerdict(answerText) {
-  const m = /^##\s*最终复评结果\s*$/m.exec(answerText);
+  const m = FINAL_HEADING.exec(answerText);
   if (!m) return { filled: false, reason: '没有「最终复评结果」小节' };
   const after = answerText.slice(m.index + m[0].length);
   const next = after.search(/^##\s/m);
   const body = (next >= 0 ? after.slice(0, next) : after).trim();
   if (!body) return { filled: false, reason: '「最终复评结果」小节是空的' };
-  if (/（.*由导师填写）|（待填）|<yyyy-mm-dd>/.test(body)) {
+  if (/（.*由导师填写）|（待填）|<yyyy-mm-dd>/i.test(body) || ENGLISH_PLACEHOLDER.test(body)) {
     return { filled: false, reason: '「最终复评结果」仍是占位内容' };
   }
 
   // ① 复评日期（容忍 **加粗** 与 `代码` 包裹）
-  const dateCell = /复评日期[*`]{0,2}\s*[:：]?\s*[*`]{0,2}\s*([^\n]+)/.exec(body);
+  const dateCell = /(?:复评日期|\bRe-?assessment date)[*`]{0,2}[ \t]*[:：]?[ \t]*[*`]{0,2}[ \t]*([^\n]+)/i.exec(body);
   const date = extractDate(dateCell ? dateCell[1] : '');
   if (!date) {
     return { filled: false, reason: '「最终复评结果」缺真实日期的「复评日期」' };
@@ -249,12 +291,12 @@ function hasFinalVerdict(answerText) {
   }
 
   // ② 最终结论：必须真的给出结论（不能只有标题或「待确认」）
-  const concl = /最终结论[*`]{0,2}\s*[:：]\s*(.+)/.exec(body);
+  const concl = /(?:最终结论|\bFinal verdict)[*`]{0,2}[ \t]*[:：][ \t]*(.+)/i.exec(body);
   if (!concl) {
     return { filled: false, reason: '「最终复评结果」缺「最终结论」' };
   }
   const conclText = concl[1].replace(/[*`]/g, '').trim();
-  if (!conclText || /^(待确认|待定|待填|TODO)/i.test(conclText)) {
+  if (isPlaceholder(conclText) || /^(待确认|待定|待填|TODO|TBD\b|pending\b|<lesson>)/i.test(conclText)) {
     return { filled: false, reason: '「最终复评结果」的「最终结论」还是空话（待确认/待定）' };
   }
 
@@ -281,7 +323,8 @@ function verdictTable(body) {
   if (!header.length) return { hasRows: false, dims: [], rows: [] };
   const dims = [];
   header.forEach((h, i) => {
-    if (/概念|逻辑|规范|语法|表达|推导|表述|答题|维度|理解|计算/.test(h)) dims.push(i);
+    if (/概念|逻辑|规范|语法|表达|推导|表述|答题|维度|理解|计算/.test(h)
+      || /\b(?:concept(?:ual)?|logic(?:al)?|formal correctness|compilability|expression|argumentation|derivation|calculation|answer format)\b/i.test(h)) dims.push(i);
   });
   // 题目行：第 0 列看起来像题号（数字 / 第 N 题 / 问题 N）
   const dataRows = rows.filter((r) => {
@@ -339,16 +382,16 @@ function verdictIncomplete(body) {
  */
 function checkDuplicateSections(answerText, checkPlaceholders = true) {
   const issues = [];
-  for (const name of ['最终复评结果', '正确答案与解析']) {
-    const re = new RegExp(`^##\\s*${name}\\s*$`, 'gm');
-    const count = (answerText.match(re) || []).length;
+  for (const [name, heading] of [['最终复评结果', FINAL_HEADING], ['正确答案与解析', KEY_HEADING]]) {
+    const count = (answerText.match(new RegExp(heading.source, 'gim')) || []).length;
     if (count > 1) {
       issues.push(`「${name}」小节出现 ${count} 次（应只 1 次）`);
     }
   }
   // 残留模板占位文本
-  if (checkPlaceholders && /（整课所有轮次通过后由导师填写）|（评估完成后由导师填写）/.test(answerText)) {
-    issues.push('残留模板占位块「（整课所有轮次通过后由导师填写）」');
+  if (checkPlaceholders && (/（整课所有轮次通过后由导师填写）|（评估完成后由导师填写）/.test(answerText)
+    || ENGLISH_PLACEHOLDER.test(answerText))) {
+    issues.push('残留待导师填写的模板占位块');
   }
   return issues;
 }
@@ -372,8 +415,7 @@ function validate(rootDir) {
   // 与 check.mjs 第 277 行的口径一致：`../协议/xx.md` → <root>/协议/xx.md
   const BASE_DIR = dirname(profileAbs);
 
-  const text = readFileSync(profileAbs, 'utf8');
-  const p = parseProfile(text);
+  const p = parseProfile(readEvidence(profileAbs));
 
   // ── I1：五个区块齐全 ──────────────────────────────────────
   const required = [
@@ -390,7 +432,7 @@ function validate(rootDir) {
 
   // ── I2：空模板直接跳过 ────────────────────────────────────
   if (p.isBlank) {
-    infos.push('档案是空模板（含「（尚未开始）」）→ 状态 = NEW，跳过后续检查。');
+    infos.push('档案是空模板 → 状态 = NEW，跳过后续检查。');
     return { status: 'BLANK', problems, warnings, infos };
   }
 
@@ -417,7 +459,7 @@ function validate(rootDir) {
 
   const resolveRel = (v) => {
     if (isPlaceholder(v)) return undefined;
-    const cleaned = stripPathNote(clean(v)).split('#')[0].trim();
+    const cleaned = mdLinkTarget(v) || stripPathNote(clean(v)).split('#')[0].trim();
     if (!cleaned) return undefined;
     return resolveAny(cleaned);
   };
@@ -494,19 +536,21 @@ function validate(rootDir) {
    *    ② 含空格：`[x](<学科/我 的课/01_学生回答.md>)` 或 `[x](学科/我 的课/1.md)`
    *    ③ 带锚点/查询：`[x](a.md#最终复评结果)`
    *  旧实现用 `[^)\s]+`，遇到含空格的文件名会**只取到一半** → 误报「文件不存在」。 */
-  const mdLinkTarget = (s) => {
+  function mdLinkTarget(s) {
     const m = /\[[^\]]*\]\(\s*(<[^>]*>|[^)]+?)\s*\)/.exec(s);
     if (!m) return undefined;
     let t = m[1].trim();
     if (t.startsWith('<') && t.endsWith('>')) t = t.slice(1, -1);
-    return t.split('#')[0].split('?')[0].trim() || undefined;
-  };
+    t = t.split('#')[0].split('?')[0].trim();
+    try { return decodeURI(t) || undefined; }
+    catch { return t || undefined; } // 保留文件名中未转义的 %。
+  }
 
   // ── I4：📚 索引路径存在 ───────────────────────────────────
   for (const l of lessons) {
     for (const [label, raw] of [['教学文档', l.teach], ['回答文档', l.answer]]) {
       if (isPlaceholder(raw)) continue;
-      const linked = mdLinkTarget(raw) || (/^\S+$/.test(raw) ? raw.split('#')[0] : undefined);
+      const linked = mdLinkTarget(raw) || (/^\S+$|\.md(?:#.*)?$/i.test(raw) ? raw.split('#')[0] : undefined);
       if (!linked) {
         // 既不是链接、也不是裸路径 —— 可能只是「文档已建」之类的说明，跳过
         continue;
@@ -536,7 +580,8 @@ function validate(rootDir) {
       note: clean(r[mNote] || ''),
     }));
 
-  const isMastered = (s) => /✅/.test(s) && /已掌握|掌握/.test(s);
+  const isMastered = (s) => /^(?:✅\s*)?(?:已掌握|已完成|全部通过|mastered|completed|all passed)(?:$|[\s，。；,.;:（(·])/i.test(s)
+    || /^✅\s*掌握(?:$|[\s，。；（(·])/.test(s);
 
   // 找某知识点在 📚 里对应的回答文档路径
   const answerDocFor = (topic) => {
@@ -570,6 +615,8 @@ function validate(rootDir) {
     // ① markdown 链接最优先
     const m = mdLinkTarget(cell);
     if (m) return m.split('#')[0].trim() || undefined;
+    // 课程文件夹可以有空格。先保留整段相对路径，再尝试从备注文字中提取路径。
+    if (/^(?:\.{1,2}|我的学习|学科)[\\/].*\.md(?:#.*)?$/i.test(cell)) return cell.split('#')[0].trim();
     // ②③④ 抠出第一个「像路径」的片段：允许中文/字母/数字/._-/ 与反引号包裹
     const candidate = /`([^`]*?\.md\#?[^`]*)`|([\w\u4e00-\u9fa5./\-]*\.md)/i.exec(cell);
     if (candidate) {
@@ -607,7 +654,7 @@ function validate(rootDir) {
       problems.push(`[I6] 📊「${m.topic}」标为已掌握，但证据文件不存在（或越出学习目录）→ ${relAnswer}`);
       continue;
     }
-    const answerText = readFileSync(abs, 'utf8');
+    const answerText = readEvidence(abs);
     const v = hasFinalVerdict(answerText);
     if (!v.filled) {
       problems.push(`[I6] 📊「${m.topic}」标为已掌握，但 ${relAnswer} 里${v.reason} —— 掌握缺少证据`);
@@ -655,7 +702,7 @@ function validate(rootDir) {
       const abs = resolveAny(target);
       if (!existsSync(abs) || !insideRoot(abs) || seenDocs.has(abs)) continue;
       seenDocs.add(abs);
-      const dups = checkDuplicateSections(readFileSync(abs, 'utf8'), false);
+      const dups = checkDuplicateSections(readEvidence(abs), false);
       if (dups.length) {
         problems.push(`[I11] ${target}：${dups.join('；')} —— 同一信息写多处，接手时不敢确定哪份准`);
       }
@@ -676,7 +723,7 @@ function validate(rootDir) {
         if (st.isDirectory()) walkAnswers(abs);
         else if (name === '01_学生回答.md' && !seenDocs.has(abs)) {
           seenDocs.add(abs);
-          const dups = checkDuplicateSections(readFileSync(abs, 'utf8'), false);
+          const dups = checkDuplicateSections(readEvidence(abs), false);
           if (dups.length) {
             const relDoc = relative(rootDir, abs).split(sep).join('/');
             problems.push(`[I11] ${relDoc}：${dups.join('；')} —— 同一信息写多处，接手时不敢确定哪份准`);
@@ -698,7 +745,7 @@ function validate(rootDir) {
     const earlier = lessons.filter((l) => sameSubject(l) && l.num < curLessonNum);
     for (const l of earlier) {
       const m = mastery.find((x) => l.topic && (x.topic.includes(l.topic.slice(0, 6)) || l.topic.includes(x.topic.slice(0, 6))));
-      if (m && /⏳|待作答|未作答/.test(m.status)) {
+      if (m && /⏳|待作答|未作答|\bawaiting answers?\b/i.test(m.status)) {
         const label = l.subject ? `${l.subject} #${l.num}` : `#${l.num}`;
         problems.push(
           `[I9] 提前推进：🚦 已在 #${curLessonNum}，但 📚 的 ${label}「${l.topic}」在 📊 里仍是「${m.status}」`,
@@ -740,7 +787,7 @@ function validate(rootDir) {
     const curTopic = clean(curLessonRaw).replace(/^#\d+\s*/, '').trim();
     const curPaths = [clean(teachDoc || ''), clean(answerDoc || '')]
       .filter((v) => v && !isPlaceholder(v))
-      .map((v) => v.replace(/[`*]/g, '').trim());
+      .map((v) => mdLinkTarget(v) || v.replace(/[`*]/g, '').trim());
 
     const repeatsCurrentLesson = (row) => {
       const ev = clean(row[tEvidence] || '');
@@ -748,10 +795,11 @@ function validate(rootDir) {
       // a) 复习/重讲语义优先豁免：
       //    「间隔复习 #1」「费曼重讲：X」的证据入口**本来就会指向当前课的回答文档**，
       //    这是挂在待办里的正常事项，不是「把当前正在上的课重复写了一遍」。
-      if (/复习|回顾|重讲|重做|复评|费曼|加固|回炉/.test(item + ev)) return false;
+      if (/复习|回顾|重讲|重做|复评|费曼|加固|回炉/.test(item + ev)
+        || /\b(?:review|re-?teach|re-?assessment|Feynman)\b/i.test(item)) return false;
       // b) 证据入口命中当前课的任一文档路径 —— 最强信号，一定算重复
       for (const cp of curPaths) {
-        if (cp && ev.includes(cp)) return true;
+        if (cp && (ev.includes(cp) || mdLinkTarget(ev) === cp)) return true;
       }
       // c) 提到当前课次/课名
       if (curLessonNum !== undefined && new RegExp(`#\\s*0*${curLessonNum}(?!\\d)`).test(ev || item)) return true;

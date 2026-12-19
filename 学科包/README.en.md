@@ -8,7 +8,7 @@
 
 ## 1. Why subject packs are needed
 
-`协议/00_导师协议.md` defines the **mechanism** of the three-dimension assessment (three independent dimensions; only all-✅ counts as mastered),
+`协议/00_导师协议.en.md` defines the **mechanism** of the three-dimension assessment (three independent dimensions; only all-✅ counts as mastered),
 but "what dimension ③ is called, what it judges, and what counts as an exemptable slip" **differs for every subject**:
 
 | Subject | Dimension ③ | What it judges |
@@ -27,11 +27,11 @@ A subject pack is where this table gets **expanded into a full definition**.
 
 | File | Coverage |
 |---|---|
-| [`编程.md`](./编程.md) | All kinds of programming languages, algorithms, engineering practice |
-| [`语言.md`](./语言.md) | Foreign-language learning such as English and Japanese |
-| [`文科.md`](./文科.md) | History, politics, philosophy, law, literature |
-| [`理科.md`](./理科.md) | Math, physics, chemistry, biology |
-| [`考试.md`](./考试.md) | Exam-oriented tracks such as postgraduate entrance, civil service, certification |
+| [`编程.en.md`](./编程.en.md) | All kinds of programming languages, algorithms, engineering practice |
+| [`语言.en.md`](./语言.en.md) | Foreign-language learning such as English and Japanese |
+| [`文科.en.md`](./文科.en.md) | History, politics, philosophy, law, literature |
+| [`理科.en.md`](./理科.en.md) | Math, physics, chemistry, biology |
+| [`考试.en.md`](./考试.en.md) | Exam-oriented tracks such as postgraduate entrance, civil service, certification |
 
 > A subject may span several packs (e.g. "postgraduate math" = Science + Exam) → **the primary pack governs; append the other pack's criteria after it**, and note in the student profile which set you used.
 

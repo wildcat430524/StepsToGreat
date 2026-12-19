@@ -225,6 +225,7 @@ for (const abs of files) {
   // ── 本地图片引用（本项目约定：教程不用本地截图，见 ADR-0006）───
   {
     const allowReadmeAsset = rp === 'README.md' || rp === 'README.en.md';
+    const allowLearnerProgressSvg = rp.startsWith('我的学习/');
     let im;
     IMAGE_REF_RE.lastIndex = 0;
     while ((im = IMAGE_REF_RE.exec(prose)) !== null) {
@@ -233,6 +234,13 @@ for (const abs of files) {
       if (/^(https?:)?\/\//i.test(target)) continue;
       // Deterministic progress graphics are not software screenshots (ADR-0006).
       if (/^(?:\.\/|\.\.\/)?docs\/assets\/module-progress-compact-1-of-4\.svg$/.test(target)) continue;
+      if (allowLearnerProgressSvg && /^(?:\.\/)?assets\/[^/\\]+\.svg$/i.test(target)) {
+        const assetAbs = join(dirname(abs), decodeURIComponent(target));
+        if (!existsSync(assetAbs)) {
+          problems.push(`${rp}: 坏进度图路径 → ${target}`);
+        }
+        continue;
+      }
       if (allowReadmeAsset && /^(?:\.\/)?docs\/assets\/[A-Za-z0-9._-]+\.(?:png|webp|svg)$/i.test(target)) {
         const assetAbs = join(dirname(abs), decodeURIComponent(target));
         if (!existsSync(assetAbs)) {

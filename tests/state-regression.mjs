@@ -23,7 +23,7 @@
  * 退出码：0 = 全部符合预期 / 1 = 有用例不符合预期
  */
 
-import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -270,6 +270,57 @@ const CASES = [
   },
 ];
 
+// 协议/03_落档事件表.en.md §5–7。文件仍用跨客户端约定的中文路径。
+const englishGuide = '[Guide](./学科/Python/01-变量/01_教学引导.md)';
+const englishAnswers = '[Answers](./学科/Python/01-变量/01_学生回答.md#final-re-assessment)';
+const englishProfile = `# Profile
+## 📋 Student info
+| Item | Value |
+| --- | --- |
+| **Current subject** | Python |
+| **Protocol version** | 1 |
+## 🚦 Handoff Status
+| Item | Current state |
+| --- | --- |
+| **Current subject** | Python |
+| **Other active subjects** | English |
+| **Current lesson** | Python #1 Variables |
+| **Teaching guide** | ${englishGuide} |
+| **Answer document** | ${englishAnswers} |
+## 📊 Mastery table
+| Topic | Status | Assessed | Notes |
+| --- | --- | --- | --- |
+| Variables | ✅ Mastered | 2026-09-22 | Passed on revision |
+## ⏳ To-do
+| Item | Trigger | Scheduled | Evidence entry | Status |
+| --- | --- | --- | --- | --- |
+| Spaced review #1 | In a week | 2026-09-29 | ${englishAnswers} | Pending |
+## 📚 Lesson index
+| Lesson | Topic | Teaching guide | Answer document | Status |
+| --- | --- | --- | --- | --- |
+| Python #1 | Variables | ${englishGuide} | ${englishAnswers} | ✅ Mastered |
+`;
+const englishAnswer = `# Variables
+## Round 1
+### Question 1
+What value does x hold in x = 1?
+
+**My answer**
+
+1
+
+## Final Re-assessment
+**Re-assessment date**: 2026-09-22
+| # | Conceptual understanding | Logical correctness | Formal correctness | Verdict |
+| --- | --- | --- | --- | --- |
+| 1 | ✅ | ✅ | — N/A | Pass |
+
+**Final verdict**: Variables mastered.
+## Correct Answers & Analysis
+The assignment gives x the value 1.
+`;
+const fencedAnswer = ['**Student answer · 2026-09-22**', '', '````text', '```', englishAnswer, '````', ''].join('\n');
+
 function setup(testCase) {
   rmSync(TMP, { recursive: true, force: true });
   const lessonDir = join(TMP, '我的学习', '学科', 'Python', '01-变量');
@@ -295,6 +346,78 @@ CASES.push({
     answerDoc: '我的学习/学科/Python/01-变量/pending-missing.md' }),
   expect: /FAILED/, expectMention: /\[I3\]/,
 });
+CASES.push({
+  id: 'T10', name: '直接复制 模板/学习档案模板.md 初始化 → 必须判「空模板」',
+  why: '学习档案模板用 <学科名>/#NN <课名> 占位而非「尚未开始」，曾被误判成已开课并报 I3 提示',
+  answer: undefined,
+  profile: readFileSync(join(ROOT, '模板', '学习档案模板.md'), 'utf8'),
+  expect: /状态：NEW（空模板）|BLANK/,
+});
+CASES.push({
+  id: 'T11', name: '英文协议的档案、索引与复评表 → 识别真实课次和掌握记录',
+  why: '忽略英文列也会显示 PASSED，必须检查实际解析结果',
+  profile: englishProfile, answer: englishAnswer,
+  expect: /状态：PASSED/, expectMention: /学科：Python .*当前课次：Python #1 Variables\s+已掌握知识点：1/,
+}, {
+  id: 'T12', name: '英文档案的复评表有不通过维度 → I7',
+  why: '学科包可替换第三维度名称，编程题的可编译性也要检查',
+  profile: englishProfile, answer: englishAnswer.replace('Formal correctness', 'Compilability').replace('— N/A', '❌'),
+  expect: /FAILED/, expectMention: /\[I7\]/,
+}, {
+  id: 'T13', name: '中文档案和英文复评区可混用，围栏内的作答不算第二份复评',
+  why: '桌面端以动态长度围栏保存学生原文，内容可能含标题',
+  profile: profile({ status: '✅ 已掌握', note: LESSON_REL }), answer: fencedAnswer + englishAnswer,
+  expect: /状态：PASSED/, expectMention: /已掌握知识点：1/,
+}, {
+  id: 'T14', name: '学生作答里的复评示例不能充当真实掌握证据',
+  why: '仅有围栏中的复评表时必须明确报缺失',
+  profile: englishProfile, answer: fencedAnswer,
+  expect: /FAILED/, expectMention: /\[I6\]/,
+}, {
+  id: 'T15', name: '中英文复评小节重复，未评估时也需报错',
+  why: '两个客户端写入不同语言的表头仍是同一个小节',
+  profile: englishProfile.replace('✅ Mastered', '⏳ Awaiting answer'), answer: englishAnswer + '\n## 最终复评结果\n',
+  expect: /FAILED/, expectMention: /\[I11\]/,
+}, {
+  id: 'T16', name: '无图标英文交接表的失效链接与新协议版本不能被跳过',
+  why: '普通标题、Markdown 链接和英文版本字段需要同时生效',
+  profile: englishProfile.replace('🚦 Handoff Status', 'Current handoff').replace(englishGuide, '[Guide](missing.md)')
+    .replace('Protocol version** | 1', 'Protocol version** | 2'),
+  answer: ANSWER_CLEAN, expect: /FAILED/, expectMention: [/\[I3\]/, /\[I12\]/],
+}, {
+  id: 'T17', name: '英文档案保留校验范围与提前推进约束',
+  why: '必须检查英文索引、待办链接、评估日期和上轮尚未提交的记录',
+  profile: englishProfile.replace('Python #1 Variables', 'Python #3 Loops')
+    .replace('2026-09-22', '2026-02-31').replace('Spaced review #1 | In a week | 2026-09-29 | ' + englishAnswers,
+      'Spaced review #1 | In a week | 2026-09-29 | missing.md')
+    .replace('## ⏳', '| Intro | Awaiting answer | — | — |\n## ⏳')
+    .concat('| Python #2 | Intro | missing.md | — | — |\n'),
+  answer: englishAnswer, expect: /FAILED/, expectMention: [/\[I4\]/, /\[I8\]/, /\[I9\]/, /\[I5\]/],
+}, {
+  id: 'T18', name: '当前课被重复列入待办，复评锚点不等于复习任务',
+  why: '证据链接指向 #final-re-assessment 时要看事项描述是否真的是复习',
+  profile: englishProfile.replace('Spaced review #1', 'Answer this lesson'),
+  answer: englishAnswer, expect: /FAILED/, expectMention: /\[I10\]/,
+}, {
+  id: 'T19', name: '未掌握与部分掌握不会触发整课复评检查',
+  why: '英文状态包含 mastered 时须区分正反语义，保留尚未填写的复评模板',
+  profile: englishProfile.replace('✅ Mastered', '⚠️ Partially mastered')
+    .replace('## ⏳', '| Intro | Not mastered | — | — |\n## ⏳'),
+  answer: '## Final Re-assessment\n(filled in by the tutor after every round of the lesson has passed)',
+  expect: /状态：PASSED/, expectMention: /已掌握知识点：0/,
+}, {
+  id: 'T20', name: '英文保留模板和失效路径同时出现时不能整体跳过',
+  why: 'Not started 和空字段仍需和真实交接状态一起判断',
+  profile: englishProfile.replace('Python |', '(not started) |').replace(englishGuide, '[Guide](missing.md)')
+    .replace(/^.*\| Variables \|.*$/gm, ''),
+  answer: englishAnswer, expect: /FAILED/, expectMention: /\[I3\]/,
+}, {
+  id: 'T21', name: '档案里的注释和围栏样例不能取代真实交接',
+  why: '注释与围栏里的路径有效，实际交接里缺少回答文档',
+  profile: ['<!--', englishProfile, '-->', '~~~markdown', englishProfile, '~~~',
+    englishProfile.replace(englishAnswers, '[Answers](missing.md)')].join('\n'),
+  answer: englishAnswer, expect: /FAILED/, expectMention: /\[I3\]/,
+});
 for (const c of CASES) {
   setup(c);
   let out = '';
@@ -306,7 +429,7 @@ for (const c of CASES) {
     code = error.status ?? 1;
   }
   const statusOk = c.expect.test(out);
-  const mentionOk = c.expectMention === undefined || c.expectMention.test(out);
+  const mentionOk = c.expectMention === undefined || [c.expectMention].flat().every((pattern) => pattern.test(out));
   results.push({
     id: c.id,
     name: c.name,

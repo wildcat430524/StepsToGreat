@@ -1,14 +1,14 @@
 <div align="center">
 
-![StepsToGreat — 打开一个文件夹，把任意 AI 变成你的 1 对 1 自学导师](./docs/assets/hero-zh.png)
+![StepsToGreat · 打开一个文件夹，和 AI 开始第一课](./docs/assets/hero-zh.png)
 
 <h1>StepsToGreat</h1>
 
-<p><strong>把会读写文件的 AI 变成真正严师：按轮练习、保留原答、三维评估全通过才推进，换工具打开同一个文件夹就能接着学。</strong></p>
+<p><strong>带上自己的讲义和问题，让 AI 出一道题。答错了先拿提示，改完还能对照原答。下次打开同一个文件夹，就能接着学。</strong></p>
 
 <p>
   <a href="https://github.com/wildcat430524/StepsToGreat/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/wildcat430524/StepsToGreat/check.yml?branch=main&style=flat-square&label=CI%20%E8%B4%A8%E6%A3%80" alt="内容质检"></a>
-  <img src="https://img.shields.io/badge/version-v1.2.0-148A80?style=flat-square" alt="版本 v1.2.0">
+  <img src="https://img.shields.io/badge/version-v1.2.2-148A80?style=flat-square" alt="版本 v1.2.2">
   <img src="https://img.shields.io/badge/AI%20%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%85%A5%E5%8F%A3-25%2B-2563EB?style=flat-square" alt="25 个客户端入口">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-4B5563?style=flat-square" alt="代码 MIT"></a>
   <a href="./LICENSE-DOCS"><img src="https://img.shields.io/badge/Docs-CC%20BY%204.0-6B7280?style=flat-square" alt="文档 CC BY 4.0"></a>
@@ -19,7 +19,7 @@
   <a href="#苏格拉底教学闭环">教学闭环</a> ·
   <a href="#三维评估与防跳课">三维评估</a> ·
   <a href="#兼容-25-客户端入口">客户端兼容</a> ·
-  <a href="#stepstogreat-开源生态">生态全家桶</a> ·
+  <a href="#stepstogreat-开源生态">四种入口怎么选</a> ·
   <a href="./docs/readme-details.md">完整文档</a>
 </p>
 
@@ -31,14 +31,13 @@
 
 ## 为什么选择 StepsToGreat？
 
-普通 AI 聊天窗口学知识容易陷入「**一听就懂、换题就忘、换个窗口从头再来**」。StepsToGreat 用一套纯 Markdown 协议与状态机，把**教学主动权、做题记录和掌握判据**真正留在你本地的文件夹里：
+你知道 `-2` 是倒数第二项，看到 `items[-2:]` 却不确定会取出几项。拿这个问题开课，就能体验一轮学习。
 
-| 常见 AI 聊天痛点 | StepsToGreat 的解法 |
-| :--- | :--- |
-| 🤖 问一句直接把答案贴完，自己没动脑 | **每轮 1–3 题 + 线索分级**：笔误直接纠偏解释，概念卡住只给 1 条针对性提示 |
-| 🎭 客套夸「你理解得不错」，其实没真会 | **三维独立评估门控**：概念理解、逻辑正确、规范表达全 ✅ 才准推进，禁止打综合糊涂分 |
-| 💨 聊完关掉网页就丢失上下文与原答 | **Markdown 唯一真相**：原答、修订、评估和交接状态全落盘，换工具说「继续」无缝接上 |
-| 📚 教材越长 AI 越爱胡编页码和概念 | **实证检索引用**：先查 `资料/索引.md` 定位小节与例外再出题，注明来源文件与章节 |
+- **先问清楚。** 可以直接问冒号有什么用，也可以只要一个提示。普通答疑不会改动学习进度。
+- **自己做一次。** 每轮练 1–3 题。导师保留你的原话，分别检查概念理解、推理和表达规范，改过的答案可以和第一稿对照。
+- **下次接着学。** 上次卡在哪里、为什么改答案，都能从课程和反馈里找到。换客户端也不用重讲一遍。
+
+想先看看一轮课怎么上？读[五分钟演示课](./示例/演示学科/README.md)，或[比较四种学习入口](#stepstogreat-开源生态)。
 
 ---
 
@@ -61,7 +60,7 @@
 
 ## 苏格拉底教学闭环
 
-从日常答疑到正式闯关，所有请求先由 `AGENTS.md`（12 条硬规则）做轻量路由，避免普通提问误触发整套评估：
+导师根据 `AGENTS.md` 区分提问、要提示和提交作答。比如你说「我卡住了」，导师会先给一条线索，让你接着想。
 
 <p align="center">
   <picture>
@@ -71,7 +70,7 @@
   </picture>
 </p>
 
-**一轮真实对话示例：**
+**一轮对话示例**
 
 > **导师**　有三件商品 `["牛奶", "面包", "鸡蛋"]`。只看 `items[-2:]`，你觉得会留下哪几件？
 >
@@ -147,7 +146,7 @@
 
 ## StepsToGreat 开源生态
 
-一套纯本地 Markdown 目录，四种自由搭配的学习体验——你的所有学习档案、原答和教材在四者之间完全互通：
+**选一个入口就能开始。** 已有能读写本地文件的 AI，就用本仓库的文件夹。想在原来的客户端里随时开课，可以装 Skill。喜欢对照课文写答案，可以用工作台。
 
 <p align="center">
   <picture>
@@ -157,12 +156,18 @@
   </picture>
 </p>
 
-| 项目 | 定位 | 适合这样的你 |
+| 入口 | 使用场景 | 第一步 |
 | :--- | :--- | :--- |
-| **StepsToGreat**（本仓库） | 开放教学协议与便携文件夹 | 想拿一个纯 Markdown 目录在任何 AI 工具里自学 |
-| [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) | 标准 Agent Skill (`npx skills add`) | 想一行命令装进 Claude Code / Codex / Cursor 并保留干净工作区 |
-| [STG-Desk](https://github.com/wildcat430524/STG-Desk) | Windows 独立桌面工作台 | 喜欢所见即所得排版、公式渲染、逐题专注作答与历史版本备份 |
-| [dsh-stg](https://github.com/wildcat430524/dsh-stg) | DeepSeek Harness 原生插件 | 想直接在 DSH 内实现左侧目录、中间阅读作答、右侧导师划词问答 |
+| **[StepsToGreat](#30-秒快速开始)** | 用能读写本地文件的 AI 直接开课 | [下载 ZIP](https://github.com/wildcat430524/StepsToGreat/archive/refs/heads/main.zip)，解压后用 AI 打开整个文件夹 |
+| [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) | 在支持 Agent Skills 的客户端里随时请教导师 | 在学习目录运行 `npx skills add wildcat430524/Steps2Great-skill` |
+| [STG Desk](https://github.com/wildcat430524/STG-Desk) | 在 Windows 上离线读课、做题和复习 | [下载便携版](https://github.com/wildcat430524/STG-Desk/releases/latest)，打开学习文件夹或先试用演示 |
+| [dsh-stg](https://github.com/wildcat430524/dsh-stg) | 留在 DeepSeek Harness 里边读边问 | [下载插件包](https://github.com/wildcat430524/dsh-stg/releases/latest)，在 DSH 安装后进入「学习」 |
+
+**换工具前先保存。** 用另一款工具打开同一学习目录，就能接着看 Markdown 里的课程、作答和已写入的反馈。复制文件夹不会带走未保存的草稿或 DSH 对话。
+
+选择同时包含 `AGENTS.md` 和 `我的学习/` 的那一层。换到新的 AI 客户端后，可以先发这句话核对进度。
+
+> 请先读 AGENTS.md 和「我的学习/00-学习档案.md」的交接状态，核对本轮题目和已保存的作答。告诉我上次停在哪里、下一步做什么。先别批改或改动文件。
 
 ---
 
@@ -171,7 +176,7 @@
 <details>
 <summary><strong>换客户端或跨天回来时怎样接着学？</strong></summary>
 
-用新客户端打开同一个学习目录，直接发「继续」。导师会读取 `我的学习/00-学习档案.md` 顶部的交接状态与停点，接着上一次进度继续。
+先保存，用新客户端打开包含 `我的学习/00-学习档案.md` 的根目录，发一句「继续」。导师会从档案顶部找到上次停下的位置。
 
 </details>
 

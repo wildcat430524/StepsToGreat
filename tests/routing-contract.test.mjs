@@ -142,3 +142,23 @@ test('entry and protocols encode adaptive entry and crisp chat-vs-doc teaching o
   assert.match(protocolZh, /教学输出四原则/);
   assert.match(protocolEn, /Four output principles/);
 });
+
+test('protocols §10 define the declarative stg-visual schema with valid JSON examples in ZH and EN', () => {
+  for (const [lang, text] of [['zh', protocolZh], ['en', protocolEn]]) {
+    for (const token of ['"type":"diagram"', '"type":"compare"', '"type":"retell"', '"flow"', '"slots"', '"sequence"', '"layers"', '"concept"', '<!--stg-visual']) {
+      assert.ok(text.includes(token), `${lang} protocol §10 missing declarative visual token: ${token}`);
+    }
+    const examples = [...text.matchAll(/<!--stg-visual[ \t]*\r?\n([\s\S]*?)\r?\n-->/gm)];
+    assert.ok(examples.length >= 3, `${lang} protocol §10 should include at least 3 canonical JSON examples`);
+    for (const [, rawJson] of examples) {
+      const parsed = JSON.parse(rawJson);
+      assert.equal(parsed.version, 1, `${lang} visual example must declare version: 1`);
+      assert.ok(typeof parsed.title === 'string' && parsed.title.trim().length > 0);
+      assert.ok(typeof parsed.summary === 'string' && parsed.summary.trim().length > 0);
+    }
+  }
+  assert.match(protocolZh, /心智模型（先看结构）/, 'zh protocol §8 must stay aligned with round template skeleton');
+  assert.match(protocolEn, /mental model \(structure first\)/i, 'en protocol §8 must stay aligned with round template skeleton');
+  assert.match(protocolZh, /§10/, 'zh protocol event index must reference §10');
+  assert.match(protocolEn, /§10/, 'en protocol event index must reference §10');
+});

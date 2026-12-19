@@ -33,7 +33,7 @@ jobs:
       - name: 学习状态校验（不变式 I1–I12，口径见 协议/04_状态机.md）
         run: node _tools/validate-state.mjs
 
-      - name: 状态校验回归（19 个夹具 + 9 个模型缺陷用例）
+      - name: 状态校验回归（含中英文档案与跨端作答）
         run: npm run test:state
 
       - name: 资料检索回归测试
