@@ -105,7 +105,9 @@ Module progress counts units that have passed **final assessment**. The micro-go
 
 When you complete a goal, the tutor summarizes what you can now do and gives a clean stopping point. [Progress rules](./协议/06_小目标进度.en.md)
 
-### 5 Built-in Subject Packs
+### 10 subject packs for different kinds of practice
+
+For photography, you might try focusing on a moving subject or compare two crops that leave room for a cover headline. Tell the tutor which result you want. [How practice is chosen](./学科包/README.en.md)
 
 | Subject Pack | Dimension ③ Check | Typical Topics | File |
 | :--- | :--- | :--- | :--- |
@@ -114,8 +116,13 @@ When you complete a goal, the tutor summarizes what you can now do and gives a c
 | 📖 **Humanities** | Argument structure, terms & citation | History, Philosophy, Law, Literature | [`学科包/文科.en.md`](./学科包/文科.en.md) |
 | 🔬 **STEM** | Step derivations, symbols & units | Calculus, Physics, Chemistry, Biology | [`学科包/理科.en.md`](./学科包/理科.en.md) |
 | 📝 **Exams** | Rubric format & scoring coverage | Standardized & certification exams | [`学科包/考试.en.md`](./学科包/考试.en.md) |
+| 🎨 **Creative work** | Delivery and readability | Writing, illustration, photography, editing, design | [Creative work](./学科包/创作.en.md) |
+| 🛠️ **Practical skills** | Outcome checks and constraints | Software, equipment, crafts, everyday procedures | [Practical skills](./学科包/操作.en.md) |
+| 🎵 **Performance** | Timing, control or consistency | Music, singing, dance, sports | [Performance](./学科包/表现.en.md) |
+| 💬 **Communication** | Register and clear commitments | Interviews, presentations, negotiation, teamwork | [Communication](./学科包/沟通.en.md) |
+| 🔎 **Inquiry** | Traceable data, units and methods | Surveys, experimental design, data analysis | [Inquiry](./学科包/探究.en.md) |
 
-> Learning piano, fitness, writing, or a design tool? Copy [`_自定义学科包模板.md`](./学科包/_自定义学科包模板.md) to generate a custom rubric on the fly.
+> In an interview in another language you can practice phrasing, handling a follow-up and pronunciation separately. With a transcript alone, pronunciation stays unverified. For other fields use the [custom template](./学科包/_自定义学科包模板.md) to agree on criteria for your task.
 
 ---
 

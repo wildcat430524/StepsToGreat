@@ -834,14 +834,16 @@ Shall we do that review question now? (1 question covering variables / data type
 | Humanities | History, politics, philosophy, law |
 | Sciences | Math, physics, chemistry, biology |
 | Exam prep | Grad school entrance, civil service, certifications |
-| **Anything else** | The AI generates a subject pack on the spot (music, fitness, writing…) |
+| Creative work and practical skills | Revising, photography, spreadsheets and crafts |
+| Performance and communication | Music, dance, sports, interviews and teamwork |
+| Inquiry | Surveys, experimental design and data analysis |
 
-Five subject packs are built in ([programming](../学科包/编程.en.md) / [language](../学科包/语言.en.md) / [humanities](../学科包/文科.en.md) / [science](../学科包/理科.en.md) / [exam prep](../学科包/考试.en.md)).
+Choose from [ten subject packs](../学科包/README.en.md) by task. Combine criteria when a goal spans fields.
 
-**No match?** The AI generates one from [`_自定义学科包模板.md`](../学科包/_自定义学科包模板.md) —
-the crux is two questions: **in this subject, what is a "structural error" (must lose points), and what is a "slip" (no penalty)?**
+**No match?** Use the [custom template](../学科包/_自定义学科包模板.md) to agree on three observable criteria in the course route.
+Consider what would demonstrate success and what remains unverified.
 
-Answer those two and *any* skill becomes assessable — guitar, fitness, drawing, writing, software operation.
+For example, a score can show where rests belong. To judge the timing of the performance, the tutor needs to hear it.
 
 ---
 
@@ -1044,7 +1046,7 @@ Full flow: [`协议/03_落档事件表.md` §7](../协议/03_落档事件表.md#
 The protocol itself is fully offline. The *tutor* is an AI, so it needs a model — run a local one (Ollama) and nothing ever leaves your machine.
 
 **How do I contribute a subject pack?**
-Copy [`学科包/_自定义学科包模板.md`](../学科包/_自定义学科包模板.md), fill in the 7 parts. **Most needed: music, fitness, drawing, writing, software operation.**
+Copy [`学科包/_自定义学科包模板.md`](../学科包/_自定义学科包模板.md), fill in the 7 parts.
 
 **Why three dimensions? Can't I just collapse them into one score?**
 No — that throws away the project's most important signal. Keeping them separate is what lets you tell

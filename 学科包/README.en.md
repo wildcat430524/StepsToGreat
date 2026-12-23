@@ -1,75 +1,39 @@
-# Subject Packs
+# Subject packs · What should the learner be able to do?
 
-> One subject pack = one Markdown file that defines **what the three-dimension assessment looks like for that subject**.
-> Before teaching, the tutor must read this README and pick a pack; if none fits, generate one on the spot from [`_自定义学科包模板.md`](./_自定义学科包模板.md).
-> Chinese version: [`README.md`](./README.md)
+[中文](./README.md)
 
----
+Choose by **independent performance**. In photography the goal might be to explain depth of field, operate a camera or tell a story in pictures. Start from the learner’s own task or attempt. Ask what they need to do and where only if it changes the first step.
 
-## 1. Why subject packs are needed
+## 1. Choose one primary pack
 
-`协议/00_导师协议.en.md` defines the **mechanism** of the three-dimension assessment (three independent dimensions; only all-✅ counts as mastered),
-but "what dimension ③ is called, what it judges, and what counts as an exemptable slip" **differs for every subject**:
+Read the relevant pack when assigning or assessing work. Keep the agreed criteria on resumption. Say **what to do, what to submit and how to tell it worked**. One edit, exchange or performance can be a whole question.
 
-| Subject | Dimension ③ | What it judges |
-|---|---|---|
-| Programming | Compilability | Judge code structure and runtime behavior from the prompt; actual execution is not required |
-| English | Expression | Grammar, tense, collocation, spelling structure |
-| Humanities | Argumentation | Argument structure, terminology, citation |
-| Science / Math | Derivation & calculation | Symbols, steps, units, computation |
-| Postgraduate exam / civil service exam | Answer format | Question format, scoring-point coverage |
+| Intended outcome | Primary pack | Practice | What to check |
+|---|---|---|---|
+| Implement a program that handles edge cases | [Programming](./编程.en.md) | Predict and implement a change in input constraints | Code and boundary trace, with real runs identified separately |
+| Understand or communicate in another language | [Language](./语言.en.md) | Reply to a message for two different audiences | Meaning, register and usage |
+| Interpret sources, compare views or argue | [Humanities](./文科.en.md) | Refine a claim in light of a counterexample | Claim, support and scope |
+| Model, derive, calculate or explain a phenomenon | [STEM](./理科.en.md) | Change an assumption and check the method | Assumptions, reasoning, units or limits |
+| Meet a specific assessment standard | [Exams](./考试.en.md) | Try a timed variation against a supplied rubric | Original work, documented scoring points and recorded time |
+| Produce writing, art, design or video | [Creative work](./创作.en.md) | Revise an opening for two audiences | Draft differences and the effects of choices |
+| Use a tool, application or craft technique | [Practical skills](./操作.en.md) | Work on a copy and check the result | Key actions, before and after, verification |
+| Play music, sing, dance or coordinate movement | [Performance](./表现.en.md) | Practice a passage and vary tempo or transition | Observable control, coordination and consistency |
+| Interview, present, collaborate or respond to objections | [Communication](./沟通.en.md) | Tutor plays the other person one turn at a time | Uptake, adaptation and a confirmed next step |
+| Investigate, design a test, analyze data or weigh evidence | [Inquiry](./探究.en.md) | Find an observation that distinguishes two explanations | Provenance, comparison and warranted conclusion |
 
-A subject pack is where this table gets **expanded into a full definition**.
+**Mixed goals.** In an English interview, lead with communication for follow-up questions and borrow only language criteria that affect comprehension. Reverse the emphasis for tense practice. For a chart, distinguish sound inference (inquiry), pivot table use (practical skills) and clarity to an audience (creative work). Fit supporting criteria into the same three dimensions. Give one revision per root cause. Split independent goals into separate tasks.
 
----
+## 2. Fit practice to the available conditions
 
-## 2. Built-in subject packs
+- **Starting point.** Show a small example and one useful contrast to a beginner. Diagnose an existing attempt for an experienced learner. Fit scope to time, tools, materials and accessibility. Label exactly what a paper rehearsal or simulation demonstrates.
+- **Evidence.** Use original words, drafts, process notes, artifacts, data or media the learner offers and the current client can inspect. Prefer short excerpts or anonymous samples. Append the original response, relevant location and actual observations in the answer document. Distinguish reported, simulated, assisted and independent attempts.
+- **Judgment.** Check ① goal and conditions, ② execution and adjustment, ③ task-specific quality. Use the pack’s observable criteria and accept equivalent approaches. Mark missing evidence **⚠️ pending**, stay in this round and ask for the smallest missing item or an equivalent demonstration of the same ability. Reserve “— N/A” for a dimension outside the task. A score can show notation, but cannot establish steady playing.
+- **Keep the agreed evidence requirements.** A submitted formula, draft or program is directly inspectable. Evaluate what it shows without claiming to have seen the process. Do not add screenshots, recordings or logs after the fact when the requested submission establishes the target.
+- **Feedback.** Point to one specific effect in the work, suggest one change and reassess the attempt. After it passes, vary a condition for independent practice. Revisit the sticking point at review. Never credit a tutor’s revision as the learner’s performance.
+- **Risk.** Use safe recognition, simulation or review when physical supervision or protective measures would be needed. Never require a dangerous attempt, private data or recordings of others without consent.
 
-| File | Coverage |
-|---|---|
-| [`编程.en.md`](./编程.en.md) | All kinds of programming languages, algorithms, engineering practice |
-| [`语言.en.md`](./语言.en.md) | Foreign-language learning such as English and Japanese |
-| [`文科.en.md`](./文科.en.md) | History, politics, philosophy, law, literature |
-| [`理科.en.md`](./理科.en.md) | Math, physics, chemistry, biology |
-| [`考试.en.md`](./考试.en.md) | Exam-oriented tracks such as postgraduate entrance, civil service, certification |
+## 3. New fields and continuity
 
-> A subject may span several packs (e.g. "postgraduate math" = Science + Exam) → **the primary pack governs; append the other pack's criteria after it**, and note in the student profile which set you used.
+If no pack fits, use the [custom template](./_自定义学科包模板.md) to derive three independent, observable criteria and a variation from goals, examples or a supplied rubric. Label provisional criteria as practice agreements. Never invent professional requirements.
 
----
-
-## 3. How to choose (tutor decision tree)
-
-```
-What does the student want to learn?
-├─ Programming language / algorithms / frameworks / engineering  → 编程.md
-├─ Foreign language (English, Japanese…)                         → 语言.md
-├─ History / politics / philosophy / law / literature            → 文科.md
-├─ Math / physics / chemistry / biology                          → 理科.md
-├─ The goal is an exam (postgraduate / civil service / certification) → 考试.md (+ the matching content subject pack)
-└─ None of the above (instrument, fitness, writing, software usage…) → generate a custom pack on the spot
-```
-
-**Ask yourself one question**: for this subject's answers, what is a **structural error** (must lose points), and what is a **slip** (no points lost)?
-Can answer it → write the pack from the template; can't → first ask the student "how does your teacher / the exam deduct points?"
-
----
-
-## 4. Steps to generate a custom subject pack
-
-1. Copy [`_自定义学科包模板.md`](./_自定义学科包模板.md) to `<subject-name>.md`.
-2. Fill in 5 things:
-   - What dimensions ① / ② / ③ are each called and what each judges (**must be three independent ones**, they cannot be merged)
-   - This subject's **typical exemptable slips** (write them down to avoid false deductions)
-   - This subject's **typical fatal errors** (write them down to avoid missing a verdict)
-   - **Question forms** (how questions make sense in this subject: write code? translate? argue? solve problems?)
-   - **Verification methods** (how to confirm the student really knows it: run the code? restate? change the scenario?)
-3. Save it under `学科包/`, and note in 📋 Student Info of `我的学习/00-学习档案.md` which set you used.
-4. If this subject is **very common** (e.g. "instrument", "fitness"), you are welcome to open a PR to this repo so the next person doesn't have to write it.
-
----
-
-## 5. Discipline
-
-- ❌ Never merge the three dimensions into one "overall score" — the all-✅-to-advance mechanism depends on the dimensions staying independent.
-- ❌ Never skip dimension ③ just because the subject "isn't quantifiable" — **give it a different name** but keep it (e.g. "clarity of expression", "completeness of steps").
-- ✅ A subject pack defines only the **assessment criteria**; it does not define course content (content is generated on the spot by the tutor from the student's material).
+Record the primary pack and any supporting or custom criteria in the course route when creating a course. Keep round requirements in the prompt. Reassess under the original standard and resume from saved evidence and the next step. Keep the framework, installed skill and issued prompts unchanged during tutoring.

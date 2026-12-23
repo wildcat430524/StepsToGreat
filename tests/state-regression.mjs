@@ -418,6 +418,51 @@ CASES.push({
     englishProfile.replace(englishAnswers, '[Answers](missing.md)')].join('\n'),
   answer: englishAnswer, expect: /FAILED/, expectMention: /\[I3\]/,
 });
+// Custom criteria have stable column numbers even when none of the names occur in the legacy vocabulary.
+// The profile legend historically used a bare checkmark in the mastery table.
+// Count it as a claim only here. All final-review evidence rules still apply.
+for (const [id, name, answer, rule] of [
+  ['T33', '旧掌握表的单个勾选必须核对完整复评', ANSWER_CLEAN],
+  ['T34', '旧勾选不掩盖缺失的最终结论', ANSWER_CLEAN.replace('**最终结论**：变量已掌握。', ''), 'I6'],
+  ['T35', '旧勾选不掩盖未通过的执行项', ANSWER_CLEAN.replace('✅ | ✅ | ✅', '✅ | ⚠️ | ✅'), 'I7'],
+  ['T36', '导师填写提示含句号仍不能留在已完成档案', ANSWER_CLEAN.replace('## 正确答案与解析', '## 正确答案与解析\n\n（整课所有轮次通过后由导师填写。）'), 'I11'],
+]) {
+  CASES.push({
+    id, name, why: '掌握声明不可跳过证据核验', answer,
+    profile: profile({status: '✅', note: LESSON_REL}),
+    expect: rule ? /FAILED/ : /状态：PASSED/,
+    expectMention: rule ? new RegExp('\\[' + rule + '\\]') : /已掌握知识点：1/,
+  });
+}
+
+const performance = ANSWER_CLEAN.replace('概念理解 | 逻辑正确 | 语法可编译', '① 目标辨别 | ② 动作配合 | ③ 完成质量');
+const inquiry = englishAnswer.replace('Conceptual understanding | Logical correctness | Formal correctness',
+  '① Question and measure | ② Inference | ③ Traceability').replace('— N/A', '✅');
+for (const [id, name, answer, expected] of [
+  ['T22', '表现类的三个自定义维度均已核实', performance],
+  ['T23', '创作取舍尚未核实，不能只看熟悉的维度名', ANSWER_CLEAN
+    .replace('概念理解 | 逻辑正确 | 语法可编译', '① 意图与受众 | ② 创作取舍 | ③ 交付规范')
+    .replace('✅ | ✅ | ✅', '✅ | ⚠️ 待核实 | ✅'), 'I7'],
+  ['T24', '英文探究任务可以用有编号的本地判据', inquiry],
+  ['T25', '核验依据缺失不能用破折号跳过', inquiry.replace('✅ | Pass', '— ⚠️ pending | Pass'), 'I7'],
+  ['T26', '自定义列序号重复时拒绝不完整的三维表', performance.replace('② 动作配合', '① 动作配合'), 'I6'],
+  ['T27', '无适用维度的一行不能证明掌握', performance.replace('✅ | ✅ | ✅', '— | — 不适用 | N/A'), 'I7'],
+  ['T28', '费曼轮保留只评第一维的豁免', performance.replace('✅ | ✅ | ✅', '✅ | — 不适用 | — 不适用')],
+  ['T29', '同一维有通过和待核实标记时不能算通过', performance.replace('✅ | 通过', '✅ / ⚠️ 待核实 | 通过'), 'I7'],
+  ['T30', '旧表头中未命中关键字的第二维同样要核实', ANSWER_CLEAN
+    .replace('逻辑正确 | 语法可编译', '动作配合 | 完成质量')
+    .replace('✅ | ✅ | ✅', '✅ | ⚠️ | ✅'), 'I7'],
+  ['T31', '残缺的编号不能退回旧的关键字判定', performance.replace('② 动作配合', '逻辑正确'), 'I6'],
+  ['T32', '所有列都没有维度依据时不能根据表格宽度认定掌握', performance
+    .replace('① 目标辨别 | ② 动作配合 | ③ 完成质量', '作者 | 日期 | 备注'), 'I6'],
+]) {
+  CASES.push({
+    id, name, why: '新学科的复评表必须能识别所有适用维度，缺少证据不得推进',
+    profile: profile({ status: '✅ 已掌握', note: LESSON_REL }), answer,
+    expect: expected ? /FAILED/ : /状态：PASSED/,
+    expectMention: expected ? new RegExp('\\[' + expected + '\\]') : /已掌握知识点：1/,
+  });
+}
 for (const c of CASES) {
   setup(c);
   let out = '';

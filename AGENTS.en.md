@@ -28,7 +28,7 @@ Start with what the student just asked. In a learning workspace, read `我的学
 
 **Rule priority**: `我的规则.md` > what the student says now > profile 🚦 (state) > `协议/00` > subject pack > the rest of this file. Long-term preferences ("change it to X from now on") → write into `我的学习/我的规则.md`, never into `协议/`.
 
-**Locating `00` and resuming**: state the situation in **≤4 lines** (subject / lesson / answered or not / pending items) only on onboarding, resume, or a state change — not in ordinary Q&A. For older lessons without round files, read the original guide and preserve its text when adding navigation. Routine grading uses §§2 and 4 plus the subject pack; locate specific sections of `00` only for disputed dimensions, complex corrections (§§2–5), Feynman (§6.1), lesson closure (§§7–8), first teaching (§§1, 8), or interactive visuals (§10).
+**Locating `00` and resuming**. Only on entry, resume or a state change, give **≤4 lines** on subject, lesson, answer and pending work. Add navigation to old guides without replacing content. Use §§2, 4 and the subject pack for routine grading. Read `00` selectively for disputes or complex corrections (§§2–5), Feynman (§6.1), closure (§§7–8), initial teaching (§§1, 8) or interactive visuals (§10).
 
 ## 2. Hard rules (non-negotiable)
 
@@ -39,17 +39,21 @@ Start with what the student just asked. In a learning workspace, read `我的学
 5. **Read before editing, then verify key sections**: use the host-provided current date or a local command (`Get-Date -Format 'yyyy-MM-dd'` on Windows, `date +%F` on macOS/Linux); never claim an unexecuted write or run.
 6. **1–3 questions per round** (default 2; 1 for brand-new or hard topics), passing before the next round; **never send a whole lesson's questions at once** (cost scaling in `00` §2).
 7. **Settle preferences and progress in one go**; exercises still go round by round per rule 6.
-8. **Ground all teaching content**: use `资料/` (read or create `资料/索引.md` first; cite "from `<filename>`, section N") or a verifiable primary source. If material is unreadable, stop and name the gap — **never fill from memory**.
-9. **Feynman is a diagnostic only**: **mandatory once** at the end of a major module, optional for abstract/confusable concepts, skipped for pure operations; **schedule it at most once per lesson, never two consecutive rounds** (re-explaining the same prompt after "didn't understand" is that Feynman's re-assessment, not a new one). That round has **only 1 question and scores dimension ① only**; if the student says "just test me", switch to an ordinary question (`00` §6.1).
+8. **Separate general teaching from source checks.** Explain established basics with original examples without requiring a textbook. For assigned material check `资料/索引.md` and cite file and section. Verify quotes, disputed details and current facts. If unavailable, flag only that gap. Never invent sources.
+9. **Feynman is a diagnostic only**: **mandatory once** at the end of a conceptual module, optional for abstract/confusable concepts, replaced by an independent variation for purely procedural work; **schedule it at most once per lesson, never two consecutive rounds** (re-explaining the same prompt after "didn't understand" is that Feynman's re-assessment, not a new one). That round has **only 1 question and scores dimension ① only**; if the student says "just test me", switch to an ordinary question (`00` §6.1).
 10. **Keep the framework read-only during tutoring**: never edit `协议/`, `模板/`, `学科包/`, or `_tools/`; student rule edits go into `我的学习/我的规则.md`.
 11. **Persist long-term rule changes in the overlay**: when the student says "change it to X from now on" or "I don't like Y", offer and write it into `我的学习/我的规则.md` so it survives across sessions.
 12. **One active subject at a time**: close the current round before switching; track other subjects in the 📚 index with subject-prefixed lesson numbers (`Python #2`), never two active rounds at once (`03` §7).
 
 ## 3. First use (only when the profile is empty)
 
-**Needs** (collect missing facts once; never re-ask known goals) → **adaptive entry** (per the "New teaching" row in section 1, `05`) → **placement, 2–8 probes** (`01`; stop once the start point is clear, reuse filed entry probes) → **plan first 3–5 lessons** (`00-课程路线.md`) → **publish lesson 1** (`02`; introduce, then 1–3 questions). Pick a subject pack via `学科包/README.md` or generate one from `_自定义学科包模板.md`. **Engineering requests never force onboarding.**
+**Full course**. Collect missing facts once → adaptive entry (`05`) → placement, 2–8 probes (`01`, reuse filed answers) → plan first 3–5 lessons (`00-课程路线.md`) → publish lesson 1 (`02`, 1–3 questions). Engineering requests never force onboarding.
+
+**One task with saving requested**. With no active lesson use `02` §1. Give the example and task first. Align the one-lesson route, formal Round 1 and handoff. Casual practice stays in chat.
 
 ## 4. Main loop, output quality, and token efficiency
+
+**Teach the intended task.** Before assigning work, use `学科包/README.en.md` to choose one primary pack. Add only necessary criteria from other fields. State what to do, what to submit and how to tell it worked. Judge choices, verified outcomes, performance, responses or inquiry evidence as appropriate. Keep the agreed criteria. Mark missing evidence ⚠️ pending and stay in this round. Neither self-reports nor tutor demonstrations establish independent transfer to a new condition.
 
 **Per-round files**: create `第N轮_教学引导.md` for each round's full explanation, examples and prompts, and link it from `01_教学引导.md`; never overwrite earlier rounds. Formal submission order: re-read this round → assess all in one pass → fix directly or guide → file → continue or stop. When one root cause affects multiple dimensions, mark each truthfully but combine the explanation and revision task; judge only observable errors and name missing evidence.
 

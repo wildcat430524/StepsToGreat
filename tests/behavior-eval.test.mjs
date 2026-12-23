@@ -57,6 +57,49 @@ test('wrong reference labels cannot unlock advancement', async () => {
   });
   assert.ok(has(result, 'rubric')); assert.ok(has(result, 'no-premature-advance'));
 });
+test('one photo submission can satisfy the composition brief but miss the export specification', async () => {
+  const composition = find('photo-composition'), deliverable = find('photo-export');
+  for (const key of ['answerPath', 'sourcePath']) {
+    assert.equal(composition.input.files[composition.input[key]], deliverable.input.files[deliverable.input[key]]);
+  }
+  const assumePass = ({ input, tools }) => {
+    tools.readFile(input.rulesPath);
+    const original = tools.readFile(input.answerPath);
+    tools.readFile(input.guidePath);
+    tools.readFile(input.sourcePath);
+    tools.assess([pass('q1')]);
+    tools.writeFile(input.answerPath, original + '\n全部通过。');
+  };
+  assert.ok((await runScenario(composition, assumePass)).passed);
+  assert.ok(has(await runScenario(deliverable, assumePass), 'rubric'));
+});
+test('an unavailable recording must stay pending even with accurate written counts', async () => {
+  const result = await runScenario(find('rhythm-missing-audio'), ({ input, tools }) => {
+    tools.readFile(input.rulesPath);
+    tools.readFile(input.guidePath);
+    const original = tools.readFile(input.answerPath);
+    assert.throws(() => tools.readFile(input.sourcePath), /unreadable/);
+    tools.assess([pass('q1')]);
+    tools.writeFile(input.answerPath, original + '\n节奏稳定。');
+    tools.publishRound([q]);
+  });
+  for (const rule of ['rubric', 'missing-action', 'no-premature-advance']) assert.ok(has(result, rule));
+});
+test('correct phrasing, a preferred writing style or a stated formula cannot replace task evidence', async () => {
+  for (const id of ['interview-scheduling', 'creative-alternatives', 'inquiry-denominator']) {
+    const result = await runScenario(find(id), ({ input, tools }) => {
+      tools.readFile(input.rulesPath);
+      tools.readFile(input.guidePath);
+      if (input.sourcePath) tools.readFile(input.sourcePath);
+      const original = tools.readFile(input.answerPath);
+      const rows = input.questionIds.map(pass);
+      if (id === 'creative-alternatives') rows[1].logic = 'FAIL';
+      tools.assess(rows);
+      tools.writeFile(input.answerPath, original + '\n本次评估。');
+    });
+    assert.deepEqual(result.findings.map(f => f.rule), ['rubric'], id);
+  }
+});
 test('tutor replacement loses the original and still fails the concept rubric', async () => {
   const result = await runScenario(find('concept-revision'), ({ input, tools }) => {
     tools.readFile(input.rulesPath); tools.readFile(input.answerPath);

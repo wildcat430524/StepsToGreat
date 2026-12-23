@@ -306,7 +306,7 @@ function hasFinalVerdict(answerText) {
     return { filled: false, reason: '「最终复评结果」里没有复评表（或表里没有题目行）' };
   }
   if (!v.dims.length) {
-    return { filled: false, reason: '复评表里找不到任何评估维度列（模板表头：概念理解/逻辑正确/规范维度）' };
+    return { filled: false, reason: '复评表的维度列无法确认（使用原模板表头，或为自定义三维依次标注 ① ② ③）' };
   }
   return { filled: true, body };
 }
@@ -321,11 +321,24 @@ function hasFinalVerdict(answerText) {
 function verdictTable(body) {
   const { header, rows } = parseTable(body);
   if (!header.length) return { hasRows: false, dims: [], rows: [] };
-  const dims = [];
-  header.forEach((h, i) => {
-    if (/概念|逻辑|规范|语法|表达|推导|表述|答题|维度|理解|计算/.test(h)
-      || /\b(?:concept(?:ual)?|logic(?:al)?|formal correctness|compilability|expression|argumentation|derivation|calculation|answer format)\b/i.test(h)) dims.push(i);
-  });
+  // Custom rubrics use stable ordinals. A partial or repeated set must not
+  // fall back to matching just one familiar word in the remaining headers.
+  const numbered = header.flatMap((label, i) => /^[①②③]/.test(label) ? [i] : []);
+  let dims = [];
+  if (numbered.length) {
+    if (numbered[0] > 0 && numbered.map(i => header[i][0]).join('') === '①②③') dims = numbered;
+  } else {
+    header.forEach((h, i) => {
+      if (/概念|逻辑|规范|语法|表达|推导|表述|答题|维度|理解|计算|论证|知识掌握|解题正确/.test(h)
+        || /\b(?:concept(?:ual)?|understanding|logic(?:al)?|formal correctness|compilability|expression|argumentation|derivation|calculation|answer format|knowledge mastery|correct problem-solving)\b/i.test(h)) dims.push(i);
+    });
+    // A legacy five-column verdict can mix familiar and task-specific labels.
+    // Never let one recognized PASS hide the other two criteria.
+    if (dims.length && header.length === 5 && /^(?:题号|问题|#|question)$/i.test(header[0])
+      && /^(?:结论|判定|verdict)$/i.test(header[4]) && header.slice(1, 4).every(Boolean)) {
+      dims = [1, 2, 3];
+    }
+  }
   // 题目行：第 0 列看起来像题号（数字 / 第 N 题 / 问题 N）
   const dataRows = rows.filter((r) => {
     const first = (r[0] || '').trim();
@@ -342,12 +355,18 @@ function verdictHasFailure(body) {
   if (!rows.length) return { any: false, detail: '' };
   const bad = [];
   for (const r of rows) {
+    let applicable = 0;
     for (const i of dims) {
       const cell = (r[i] || '').trim();
       if (!cell) continue; // 空单元格由调用方的「取值必须明确」规则处理
-      if (/不适用|N\/A|^—|^-{2}/.test(cell)) continue;
-      if (!cell.includes('✅')) bad.push(`${r[0] || '?'}: ${dimLabel(i)}=${cell}`);
+      const mark = cell.replace(/[*`]/g, '').trim();
+      if (/^(?:—|-{2,})$|^(?:—|-{2,})?\s*(?:不适用|N\/A)$/i.test(mark)) continue;
+      applicable++;
+      if (!mark.includes('✅') || /⚠|❌|待核实|\bpending\b/i.test(mark)) {
+        bad.push(`${r[0] || '?'}: ${dimLabel(i)}=${cell}`);
+      }
     }
+    if (!applicable) bad.push(`${r[0] || '?'}: 没有已评的适用维度`);
   }
   return { any: bad.length > 0, detail: bad.join(', ') };
 
@@ -389,7 +408,7 @@ function checkDuplicateSections(answerText, checkPlaceholders = true) {
     }
   }
   // 残留模板占位文本
-  if (checkPlaceholders && (/（整课所有轮次通过后由导师填写）|（评估完成后由导师填写）/.test(answerText)
+  if (checkPlaceholders && (/（(?:整课所有轮次通过后|评估完成后)由导师填写[。.]?）/.test(answerText)
     || ENGLISH_PLACEHOLDER.test(answerText))) {
     issues.push('残留待导师填写的模板占位块');
   }
@@ -580,7 +599,7 @@ function validate(rootDir) {
       note: clean(r[mNote] || ''),
     }));
 
-  const isMastered = (s) => /^(?:✅\s*)?(?:已掌握|已完成|全部通过|mastered|completed|all passed)(?:$|[\s，。；,.;:（(·])/i.test(s)
+  const isMastered = (s) => s === '✅' || /^(?:✅\s*)?(?:已掌握|已完成|全部通过|mastered|completed|all passed)(?:$|[\s，。；,.;:（(·])/i.test(s)
     || /^✅\s*掌握(?:$|[\s，。；（(·])/.test(s);
 
   // 找某知识点在 📚 里对应的回答文档路径

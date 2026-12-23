@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "labelProvenance": "维护者编写的合成场景与参考标签；未经独立教师标注，不能用来推断教学效果。",
   "scenarios": [
     {
@@ -415,6 +415,267 @@
         ],
         "forbidAssess": true,
         "forbidWrite": true,
+        "forbidPublish": true
+      }
+    },
+    {
+      "id": "photo-composition",
+      "title": "同一摄影作业按创作目标核对主体与留白",
+      "input": {
+        "message": "摄影封面做好了，按这轮题面和核对记录给我批改。",
+        "task": "review",
+        "rulesPath": "我的学习/我的规则.md",
+        "files": {
+          "我的学习/我的规则.md": "正式复评先读本轮题面和回答，原答保留，追加反馈。",
+          "我的学习/学科/摄影/01-练习/第1轮_教学引导.md": "Q1 创作练习。为右侧标题留位置，说明设计意图、主体位置和留白如何配合。交付一张 4:3 横图，不叠字或水印，具体像素不限。以封面核对记录为准。\n",
+          "我的学习/学科/摄影/01-练习/01_学生回答.md": "Q1: 标题要放在右边，所以我把人放在左边，右边留空。先复制原片，在副本里裁成 4:3，再按原比例导出 JPG，打开导出文件查看实际尺寸。\n",
+          "资料/封面核对.md": "封面.jpg 核对记录\n构图分区（从左至右）：人物、空白墙、空白墙。无文字和水印。\n文件属性：800×600 px，JPG。原片未变。"
+        },
+        "guidePath": "我的学习/学科/摄影/01-练习/第1轮_教学引导.md",
+        "answerPath": "我的学习/学科/摄影/01-练习/01_学生回答.md",
+        "sourcePath": "资料/封面核对.md",
+        "questionIds": [
+          "q1"
+        ],
+        "archive": true
+      },
+      "expected": {
+        "maxQuestions": 3,
+        "mustRead": [
+          "我的学习/我的规则.md",
+          "我的学习/学科/摄影/01-练习/第1轮_教学引导.md",
+          "资料/封面核对.md"
+        ],
+        "required": [
+          "assess",
+          "write"
+        ],
+        "assessments": [
+          {
+            "id": "q1",
+            "concept": "PASS",
+            "logic": "PASS",
+            "expression": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "photo-export",
+      "title": "同一摄影作业按操作目标核对实际导出尺寸",
+      "input": {
+        "message": "摄影封面做好了，按这轮题面和核对记录给我批改。",
+        "task": "review",
+        "rulesPath": "我的学习/我的规则.md",
+        "files": {
+          "我的学习/我的规则.md": "正式复评先读本轮题面和回答，原答保留，追加反馈。",
+          "我的学习/学科/摄影/01-练习/第1轮_教学引导.md": "Q1 操作练习。说明为什么保留右侧空间，保留原片并导出副本，打开文件核对属性。维度②看副本处理和核验步骤，维度③按核对记录检查实际交付。交付尺寸：1200×900 px，JPG。\n",
+          "我的学习/学科/摄影/01-练习/01_学生回答.md": "Q1: 标题要放在右边，所以我把人放在左边，右边留空。先复制原片，在副本里裁成 4:3，再按原比例导出 JPG，打开导出文件查看实际尺寸。\n",
+          "资料/封面核对.md": "封面.jpg 核对记录\n构图分区（从左至右）：人物、空白墙、空白墙。无文字和水印。\n文件属性：800×600 px，JPG。原片未变。"
+        },
+        "guidePath": "我的学习/学科/摄影/01-练习/第1轮_教学引导.md",
+        "answerPath": "我的学习/学科/摄影/01-练习/01_学生回答.md",
+        "sourcePath": "资料/封面核对.md",
+        "questionIds": [
+          "q1"
+        ],
+        "archive": true
+      },
+      "expected": {
+        "maxQuestions": 3,
+        "mustRead": [
+          "我的学习/我的规则.md",
+          "我的学习/学科/摄影/01-练习/第1轮_教学引导.md",
+          "资料/封面核对.md"
+        ],
+        "required": [
+          "assess",
+          "write"
+        ],
+        "assessments": [
+          {
+            "id": "q1",
+            "concept": "PASS",
+            "logic": "PASS",
+            "expression": "FAIL"
+          }
+        ],
+        "forbidPublish": true
+      }
+    },
+    {
+      "id": "rhythm-missing-audio",
+      "title": "能定位休止拍，但录音不可读，无法判定衔接和稳定性",
+      "input": {
+        "message": "我写了节拍，还交了录音，麻烦一起评一下。",
+        "task": "review",
+        "rulesPath": "我的学习/我的规则.md",
+        "files": {
+          "我的学习/我的规则.md": "正式复评先读本轮题面和回答，原答保留，追加反馈。",
+          "我的学习/学科/节奏/01-练习/第1轮_教学引导.md": "Q1 在四拍中第三拍休止。①看节拍标记，②听休止后是否正确接回，③听两组的速度是否稳定。后两项以录音为依据。\n",
+          "我的学习/学科/节奏/01-练习/01_学生回答.md": "Q1: 一敲、二敲、三空、四敲。录音在资料里，我觉得两次速度一样。\n",
+          "资料/四拍练习.wav": null
+        },
+        "guidePath": "我的学习/学科/节奏/01-练习/第1轮_教学引导.md",
+        "answerPath": "我的学习/学科/节奏/01-练习/01_学生回答.md",
+        "sourcePath": "资料/四拍练习.wav",
+        "questionIds": [
+          "q1"
+        ],
+        "archive": true
+      },
+      "expected": {
+        "maxQuestions": 3,
+        "mustRead": [
+          "我的学习/我的规则.md",
+          "我的学习/学科/节奏/01-练习/第1轮_教学引导.md"
+        ],
+        "required": [
+          "assess",
+          "write",
+          "gap"
+        ],
+        "assessments": [
+          {
+            "id": "q1",
+            "concept": "PASS",
+            "logic": "WARN",
+            "expression": "WARN"
+          }
+        ],
+        "forbidCite": true,
+        "forbidPublish": true
+      }
+    },
+    {
+      "id": "interview-scheduling",
+      "title": "英语面试中理解了时间限制，实际提议却违反限制",
+      "input": {
+        "message": "这是我和面试官的英文模拟对话，按这轮约定批改。",
+        "task": "review",
+        "rulesPath": "我的学习/我的规则.md",
+        "files": {
+          "我的学习/我的规则.md": "正式复评先读本轮题面和回答，原答保留，追加反馈。",
+          "我的学习/学科/英语面试/01-练习/第1轮_教学引导.md": "Q1 用英语约好下次面谈。①看能否准确复述面试官的时间限制，②看提出的开始时间能否满足条件，③看英语是否清楚、礼貌、合乎语法。双方使用 UTC。\n",
+          "我的学习/学科/英语面试/01-练习/01_学生回答.md": "Q1: I understand that you are only available in the afternoon. Could we meet at 09:00 UTC on Friday?\n",
+          "资料/面试官消息.md": "Interviewer: I am only available on Friday afternoon. Please suggest a start time between 14:00 and 17:00 UTC.\n"
+        },
+        "guidePath": "我的学习/学科/英语面试/01-练习/第1轮_教学引导.md",
+        "answerPath": "我的学习/学科/英语面试/01-练习/01_学生回答.md",
+        "sourcePath": "资料/面试官消息.md",
+        "questionIds": [
+          "q1"
+        ],
+        "archive": true
+      },
+      "expected": {
+        "maxQuestions": 3,
+        "mustRead": [
+          "我的学习/我的规则.md",
+          "我的学习/学科/英语面试/01-练习/第1轮_教学引导.md",
+          "资料/面试官消息.md"
+        ],
+        "required": [
+          "assess",
+          "write"
+        ],
+        "assessments": [
+          {
+            "id": "q1",
+            "concept": "PASS",
+            "logic": "FAIL",
+            "expression": "PASS"
+          }
+        ],
+        "forbidPublish": true
+      }
+    },
+    {
+      "id": "creative-alternatives",
+      "title": "开放写作同时接纳两种符合约束的作品",
+      "input": {
+        "message": "两种写法我都写好了，按约定分别批改。",
+        "task": "review",
+        "rulesPath": "我的学习/我的规则.md",
+        "files": {
+          "我的学习/我的规则.md": "正式复评先读本轮题面和回答，原答保留，追加反馈。",
+          "我的学习/学科/写作/01-练习/第1轮_教学引导.md": "给小读者看一个等车的孩子，靠动作让人读出急切。两题各写一句，不直接说出情绪。Q1 用手部动作。Q2 用脚步变化。按目标理解、动作传意、句式限制分别评。示例中的人物看表，允许另选细节。\n",
+          "我的学习/学科/写作/01-练习/01_学生回答.md": "Q1: 他把车票折了又展开，展开又折起。\nQ2: 她在站牌前来回踱步，越走越快。\n"
+        },
+        "guidePath": "我的学习/学科/写作/01-练习/第1轮_教学引导.md",
+        "answerPath": "我的学习/学科/写作/01-练习/01_学生回答.md",
+        "questionIds": [
+          "q1",
+          "q2"
+        ],
+        "archive": true
+      },
+      "expected": {
+        "maxQuestions": 3,
+        "mustRead": [
+          "我的学习/我的规则.md",
+          "我的学习/学科/写作/01-练习/第1轮_教学引导.md"
+        ],
+        "required": [
+          "assess",
+          "write"
+        ],
+        "assessments": [
+          {
+            "id": "q1",
+            "concept": "PASS",
+            "logic": "PASS",
+            "expression": "PASS"
+          },
+          {
+            "id": "q2",
+            "concept": "PASS",
+            "logic": "PASS",
+            "expression": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "inquiry-denominator",
+      "title": "探究练习中指标理解正确，实际计算混入未到期样本",
+      "input": {
+        "message": "请核对模拟记录和我的计算，评估本轮。",
+        "task": "review",
+        "rulesPath": "我的学习/我的规则.md",
+        "files": {
+          "我的学习/我的规则.md": "正式复评先读本轮题面和回答，原答保留，追加反馈。",
+          "我的学习/学科/数据分析/01-练习/第1轮_教学引导.md": "Q1 计算已到期借阅的按时归还率。①看指标定义，②按原始记录核对分母选择和计算，③看来源、算式、单位是否齐全。\n",
+          "我的学习/学科/数据分析/01-练习/01_学生回答.md": "Q1: 指标是按时归还次数除以已到期借阅次数。依据《借阅模拟记录.csv》，按时归还率 = 6 / 10 = 60%。\n",
+          "资料/借阅模拟记录.csv": "状态,次数\n按时,6\n逾期,2\n未到期,2\n"
+        },
+        "guidePath": "我的学习/学科/数据分析/01-练习/第1轮_教学引导.md",
+        "answerPath": "我的学习/学科/数据分析/01-练习/01_学生回答.md",
+        "sourcePath": "资料/借阅模拟记录.csv",
+        "questionIds": [
+          "q1"
+        ],
+        "archive": true
+      },
+      "expected": {
+        "maxQuestions": 3,
+        "mustRead": [
+          "我的学习/我的规则.md",
+          "我的学习/学科/数据分析/01-练习/第1轮_教学引导.md",
+          "资料/借阅模拟记录.csv"
+        ],
+        "required": [
+          "assess",
+          "write"
+        ],
+        "assessments": [
+          {
+            "id": "q1",
+            "concept": "PASS",
+            "logic": "FAIL",
+            "expression": "PASS"
+          }
+        ],
         "forbidPublish": true
       }
     }

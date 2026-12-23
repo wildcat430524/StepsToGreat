@@ -143,6 +143,47 @@ test('entry and protocols encode adaptive entry and crisp chat-vs-doc teaching o
   assert.match(protocolEn, /Four output principles/);
 });
 
+test('general questions, saved tasks and full courses have different entry requirements', () => {
+  for (const [entry, suffix, basics, task, first, placement] of [
+    [entryZh, '.md', /通识.*不要求先交教材.*须核实/, /单项练习/, /正式第一轮/, /摸底 2–8 题/],
+    [entryEn, '.en.md', /established basics.*without requiring a textbook.*Verify/, /single-task practice/i, /formal Round 1/, /placement, 2–8 probes/],
+  ]) {
+    assert.match(entry, basics);
+    assert.match(entry, placement);
+    assert.match(entry, first);
+    assert.match(read('协议/01_摸底剧本' + suffix), task);
+    const lesson=read('协议/02_新课模板' + suffix);
+    assert.match(lesson, task);
+    assert.match(lesson, first);
+    assert.match(lesson, /独立变式|independent variant/);
+    assert.match(read('协议/03_落档事件表' + suffix), task);
+    assert.match(read('学科包/表现' + suffix), /按键|keypress/);
+  }
+});
+
+test('both entries route to the same task rubrics with observable evidence and numbered criteria', () => {
+  const practical = ['创作', '操作', '表现', '沟通', '探究'];
+  for (const [entry, suffix] of [[entryZh, '.md'], [entryEn, '.en.md']]) {
+    const indexPath = '学科包/README' + suffix;
+    assert.ok(entry.includes(indexPath));
+    const index = read(indexPath);
+    const lesson = read('协议/02_新课模板' + suffix);
+    assert.ok(lesson.includes(indexPath));
+    assert.ok(read('协议/03_落档事件表' + suffix).includes('① ② ③'));
+    for (const subject of ['编程', '语言', '理科', '文科', '考试', ...practical]) {
+      const filename = subject + suffix;
+      assert.ok(index.includes('](./' + filename + ')'), filename);
+      const pack = read('学科包/' + filename);
+      const ids = Array.from(pack.matchAll(/^\| ([①②③])/gm), m => m[1]);
+      assert.deepEqual(ids, ['①', '②', '③'], filename);
+      if (practical.includes(subject)) {
+        assert.match(pack, /⚠️ (待核实|pending)/i, filename);
+        assert.match(pack, /留在本轮|stay in (?:this|the current) round/i, filename);
+      }
+    }
+  }
+});
+
 test('protocols §10 define the declarative stg-visual schema with valid JSON examples in ZH and EN', () => {
   for (const [lang, text] of [['zh', protocolZh], ['en', protocolEn]]) {
     for (const token of ['"type":"diagram"', '"type":"compare"', '"type":"retell"', '"flow"', '"slots"', '"sequence"', '"layers"', '"concept"', '<!--stg-visual']) {
