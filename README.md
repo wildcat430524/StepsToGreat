@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://github.com/wildcat430524/StepsToGreat/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/wildcat430524/StepsToGreat/check.yml?branch=main&style=flat-square&label=CI%20%E8%B4%A8%E6%A3%80" alt="内容质检"></a>
-  <img src="https://img.shields.io/badge/version-v1.2.2-148A80?style=flat-square" alt="版本 v1.2.2">
+  <img src="https://img.shields.io/badge/version-v1.2.3-148A80?style=flat-square" alt="版本 v1.2.3">
   <img src="https://img.shields.io/badge/AI%20%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%85%A5%E5%8F%A3-25%2B-2563EB?style=flat-square" alt="25 个客户端入口">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-4B5563?style=flat-square" alt="代码 MIT"></a>
   <a href="./LICENSE-DOCS"><img src="https://img.shields.io/badge/Docs-CC%20BY%204.0-6B7280?style=flat-square" alt="文档 CC BY 4.0"></a>
