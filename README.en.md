@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://github.com/wildcat430524/StepsToGreat/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/wildcat430524/StepsToGreat/check.yml?branch=main&style=flat-square&label=CI%20check" alt="Content check"></a>
-  <img src="https://img.shields.io/badge/version-v1.2.3-148A80?style=flat-square" alt="Version v1.2.3">
+  <img src="https://img.shields.io/badge/version-v1.2.4-148A80?style=flat-square" alt="Version v1.2.4">
   <img src="https://img.shields.io/badge/AI%20Client%20Pointers-25%2B-2563EB?style=flat-square" alt="25+ Client Pointers">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Code-MIT-4B5563?style=flat-square" alt="Code MIT"></a>
   <a href="./LICENSE-DOCS"><img src="https://img.shields.io/badge/Docs-CC%20BY%204.0-6B7280?style=flat-square" alt="Docs CC BY 4.0"></a>
